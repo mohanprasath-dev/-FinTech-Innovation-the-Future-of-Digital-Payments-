@@ -7,6 +7,37 @@
 (function () {
   'use strict';
 
+  /* ---- THEME TOGGLE (runs first to prevent flash) ---- */
+  var root = document.documentElement;
+  var stored = localStorage.getItem('novapay-theme');
+  if (stored) {
+    root.setAttribute('data-theme', stored);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    root.setAttribute('data-theme', 'dark');
+  }
+
+  function initThemeToggle() {
+    var toggles = document.querySelectorAll('.theme-toggle');
+    toggles.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var current = root.getAttribute('data-theme');
+        var next = current === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('novapay-theme', next);
+      });
+    });
+
+    // Listen for system preference changes
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+        if (!localStorage.getItem('novapay-theme')) {
+          root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+        }
+      });
+    }
+  }
+  initThemeToggle();
+
   /* ---- SCROLL PROGRESS BAR ---- */
   const scrollProgress = document.querySelector('.scroll-progress');
   function updateScrollProgress() {
